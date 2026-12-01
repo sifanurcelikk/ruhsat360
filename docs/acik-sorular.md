@@ -23,6 +23,7 @@
 | S-19 | Belediye ve mevzuat | Bayrampaşa muhatabı, belge numaraları, ekler ve İmar Barışı metinleri bugün geçerli mi? | Onay bekliyor |
 | S-20 | 33 | Yapı kayıt numaraları ve bağımsız bölüm açıklaması etiketlerinin doldurulacak sınırı nedir? | Onay bekliyor |
 | S-21 | 39 | Yapı Denetim Firması sütunundaki T.C. kimlik ve ad soyad bilgileri kime aittir? | Onay bekliyor |
+| S-22 | Pilot 8 uzun alanlar | Mahalle, cadde, ad soyad ve adres için kabul edilen azami uzunluklar nelerdir? Aşırı uzun veride tek sayfa zorunlu mudur? Teknik 500 karakter sınırı görsel kabul anlamına gelmiyor. Adresin sağ hücrede devam etmesi normal ve gerçekçi uzun veride görsel olarak onaylandı. | Kısmi görsel kabul; uzunluk ve tek sayfa kararı onay bekliyor |
 
 Bu sorular çözülmeden ilgili alanlara zorunluluk veya iş kuralı atanmaz.
 

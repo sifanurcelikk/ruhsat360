@@ -22,6 +22,10 @@ var/
 wheels/
 share/python-wheels/
 *.egg-info/
+
+# Faz 3 gercek belge sablonlari ve yerel ciktilar
+/backend/sablonlar/
+/yerel-ciktilar/
 .installed.cfg
 *.egg
 MANIFEST

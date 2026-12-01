@@ -17,6 +17,7 @@ class Ayarlar(BaseSettings):
 
     ortam: Literal["gelistirme", "test", "uretim"] = "gelistirme"
     cors_kokenleri: list[str] = Field(default_factory=list)
+    en_cok_istek_bayti: int = Field(default=32768, ge=1, le=1048576)
 
     @model_validator(mode="after")
     def cors_kokenlerini_dogrula(self) -> "Ayarlar":
