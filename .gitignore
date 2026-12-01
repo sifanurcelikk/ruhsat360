@@ -227,3 +227,15 @@ __marimo__/
 
 # macOS bulucu dosyaları
 .DS_Store
+
+# Faz 2 yerel ortam ve çıktılar
+.env
+.env.*
+!.env.example
+.venv/
+.venv312/
+node_modules/
+dist/
+coverage/
+.pytest_cache/
+*.egg-info/

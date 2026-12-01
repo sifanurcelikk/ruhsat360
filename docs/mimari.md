@@ -41,3 +41,7 @@ HTTPS, güvenli başlıklar, CORS izin listesi, istek boyutu ve alan uzunluğu s
 5. Mahremiyet: kişisel verinin log/Git'e düşmemesi, geçici dosya yaşam döngüsü.
 
 Görsel kabul örnekleri ve sayısal performans hedefleri müşteri onayından sonra belirlenir.
+
+## Faz 2 altyapı uygulaması
+
+Backend `backend/uygulama` altında ayarlar, yönlendirici, hata yönetimi ve sağlık endpoint'i olarak ayrılmıştır. Pydantic Settings `.env` dosyasını backend klasöründen okur; gerçek ortam değişkenleri önceliklidir. CORS izin listesi varsayılan olarak boştur; tam HTTP(S) origin doğrulanır, yıldız ve URL'nin origin dışı bölümleri reddedilir. Üretimde yalnız HTTPS ve genel erişimli köken kabul edilir. Hata yanıtları güvenli `kod` ve `mesaj` taşır; beklenmeyen hatalarda `istekKimligi` eklenir. HTTP durumu ve protokol başlıkları korunur, doğrulama ayrıntısı ve kullanıcı girdileri aktarılmaz. Uvicorn erişim günlüğü kapalı çalıştırılır; hata günlüğü yalnız istek kimliği içerir. Frontend `frontend/src/api` üzerinden `VITE_API_URL` ile backend'e bağlanır; 10 saniyelik yapılandırılabilir zaman aşımı, iptal ve güvenli HTTP/JSON hata ayrımı uygular. Bu uygulama yalnız sağlık denetimi içindir. Docxtpl motoru, veritabanı, giriş ve dilekçe formları kurulmamıştır. Python 3.12 üzerinde çalışma ve geliştirme bağımlılıkları ayrı sabit sürüm listeleriyle kurulur.
