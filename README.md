@@ -1,10 +1,10 @@
 # Ruhsat360
 
-Mimarlık ofislerinin belediyeye sunduğu Word dilekçelerini form verileriyle üretmeyi hedefleyen modüler uygulama. **Faz 2: proje altyapısı geliştirme aşamasındadır.** Şu anda yalnız API sağlık denetimi ve bunu gösteren başlangıç ekranı çalışır; dilekçe oluşturma, formlar ve Docxtpl şablonları henüz yoktur.
+Mimarlık ofislerinin belediyeye sunduğu Word dilekçelerini form verileriyle üretmeyi hedefleyen modüler uygulama. **Faz 3: tek pilot belge motoru geliştiriliyor.** Sağlık denetimi ve başlangıç ekranı korunur; 8 numaralı İş Yeri Teslim dilekçesi için DOCX üretimi vardır. Diğer dilekçeler ve dinamik frontend formları henüz yoktur.
 
 ## Teknolojiler ve gerekli yazılımlar
 
-- Python 3.12.16; FastAPI 0.142.4, Starlette 1.10.0, AnyIO 4.16.0, Pydantic 2.14.4, pydantic-settings 2.16.3, python-dotenv 1.2.4, Uvicorn 0.55.0. Eski Python 3.9 ortamı kullanılmaz.
+- Python 3.12.16; FastAPI 0.142.4, Starlette 1.10.0, AnyIO 4.16.0, Pydantic 2.14.4, pydantic-settings 2.16.3, python-dotenv 1.2.4, Uvicorn 0.55.0 ve Docxtpl 0.20.2. Eski Python 3.9 ortamı kullanılmaz.
 - Node.js 26.13.0 (LTS) ve npm 11.20.0 ile doğrulandı. Vite 8 için Node.js 20.19+ veya 22.12+ gerekir. 26 LTS önerilir.
 - React 19.3.1, TypeScript 5.9.3, Vite 8.4.0, Tailwind CSS 4.3.5.
 - Test ve kalite: Pytest 9.2.0, Ruff 0.17.6, Vitest 4.1.12, React Testing Library 16.3.3, ESLint 9.39.5, Prettier 3.10.1.
@@ -22,6 +22,8 @@ cp .env.example .env
 ```
 
 API sağlık yanıtı: `http://127.0.0.1:8000/api/v1/saglik`. Swagger: `http://127.0.0.1:8000/docs`. OpenAPI şeması: `http://127.0.0.1:8000/openapi.json`.
+
+Pilot şablonlar, proje kökünden `backend/.venv312/bin/python backend/araclar/pilot_sablon_hazirla.py` komutuyla yerel `backend/sablonlar/8.docx` ve `backend/sablonlar/8-uzun.docx` konumlarında hazırlanır; bu dizin Git dışındadır. Uzun adresli çıktıda ekler ile iletişim başlığı arasındaki boşlukları azaltan ikinci kopya kullanılır. Gerekli şablon bulunmazsa üretim endpoint'i 503 döner. Swagger'da `POST /api/v1/dilekceler/8/olustur` ile sentetik veri gönderilebilir. Şablon hazırlama ve örnek istek [belge motoru dokümanında](docs/belge-motoru.md) açıklanır.
 
 `requirements.lock` çalışma, `requirements-dev.lock` geliştirme bağımlılıklarını ve geçişli paketleri sabitler. Yalnız çalıştırma için `requirements.lock` kurulur ve komutlar `backend` dizininden çalıştırılır; editable paket kurulumuna gerek yoktur. Geliştirme kilidinde derleme araçları da sabittir. Kilitler Python 3.12 üzerinde oluşturulmuştur. Güncelleme gerektiğinde bağımlılık uyumluluğu ve güvenlik denetimi yeniden yapılır; ardından temiz ortamdan `pip freeze --exclude-editable` çıktısı ilgili kilide aktarılır. Var olan Python 3.9 `.venv` dizini ayrı ve Git dışındadır.
 
@@ -42,6 +44,7 @@ Başlangıç ekranı varsayılan olarak `http://127.0.0.1:5173` adresindedir. Fr
 |---|---|---|
 | `backend/.env` | `RUHSAT_ORTAM` | `gelistirme`, `test` veya `uretim`; varsayılan `gelistirme` |
 | `backend/.env` | `RUHSAT_CORS_KOKENLERI` | JSON dizi biçiminde izinli frontend kökenleri; varsayılan boş. Üretimde HTTPS gerekir, `*` kabul edilmez. |
+| `backend/.env` | `RUHSAT_EN_COK_ISTEK_BAYTI` | JSON ayrıştırılmadan önce uygulanan gövde sınırı; varsayılan 32768 bayt. |
 | `frontend/.env` | `VITE_API_URL` | Backend temel adresi; değer yoksa istek yapılmaz ve yapılandırma hatası gösterilir. |
 | `frontend/.env` | `VITE_API_ZAMAN_ASIMI_MS` | Pozitif tam sayı milisaniye; varsayılan `10000`. |
 
@@ -77,4 +80,4 @@ npm audit
 - [Geliştirme kuralları](docs/gelistirme-kurallari.md)
 - [Açık sorular](docs/acik-sorular.md)
 
-Kullanıcı girişi, veritabanı, arşivleme, sunucu ve zorunlu alan kuralları müşteri onayı bekler. `kaynak-belgeler/` Git takibi dışındadır ve orijinal Word belgeleri değiştirilmez. Docxtpl mimaride planlıdır; belge üretimi Faz 2 kapsamı dışında olduğu için henüz bağımlılık olarak kurulmadı.
+Kullanıcı girişi, veritabanı, arşivleme, sunucu ve zorunlu alan kuralları müşteri onayı bekler. `kaynak-belgeler/` ve gerçek şablon kopyaları Git takibi dışındadır; orijinal Word belgeleri değiştirilmez. Pilot dışında belge üretimi ve frontend formları henüz geliştirilmedi.
