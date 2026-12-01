@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Orijinal belediye belgeleri
+/kaynak-belgeler/
+
+# macOS bulucu dosyaları
+.DS_Store
