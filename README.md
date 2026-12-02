@@ -1,6 +1,6 @@
 # Ruhsat360
 
-Mimarlık ofislerinin belediyeye sunduğu Word dilekçelerini form verileriyle üretmeyi hedefleyen modüler uygulama. **Faz 3: tek pilot belge motoru geliştiriliyor.** Sağlık denetimi ve başlangıç ekranı korunur; 8 numaralı İş Yeri Teslim dilekçesi için DOCX üretimi vardır. Diğer dilekçeler ve dinamik frontend formları henüz yoktur.
+Mimarlık ofislerinin belediyeye sunduğu Word dilekçelerini form verileriyle üretmeyi hedefleyen modüler uygulama. **Faz 4 pilot arayüzü geliştirilmiştir; Faz 4.7 teslim kontrolleri sürüyor.** 8 numaralı İş Yeri Teslim dilekçesi için DOCX üretimi, dilekçe listesi ve form şeması API'leri vardır. Arayüz, API listesinden gelen dilekçeleri arama ve kategori filtresiyle gösterir; yalnız kullanılabilir dilekçeler seçilebilir. Seçilen dilekçenin formu API şemasındaki grup, sıra ve görünüm bilgisine göre üretilir. Teknik doğrulama sonrası Word belgesi oluşturulup indirilir.
 
 ## Teknolojiler ve gerekli yazılımlar
 
@@ -23,6 +23,8 @@ cp .env.example .env
 
 API sağlık yanıtı: `http://127.0.0.1:8000/api/v1/saglik`. Swagger: `http://127.0.0.1:8000/docs`. OpenAPI şeması: `http://127.0.0.1:8000/openapi.json`.
 
+Pilot listeleme `GET /api/v1/dilekceler`, form şeması `GET /api/v1/dilekceler/8` ile alınır. Yalnız pilot 8 kullanılabilir; alanlar teknik olarak metin ve tam çıktı için gereklidir. Yanıt örnekleri ile onay bekleyen kurallar [dinamik form sözleşmesinde](docs/dinamik-form-sozlesmesi.md) açıklanır.
+
 Pilot şablonlar, proje kökünden `backend/.venv312/bin/python backend/araclar/pilot_sablon_hazirla.py` komutuyla yerel `backend/sablonlar/8.docx` ve `backend/sablonlar/8-uzun.docx` konumlarında hazırlanır; bu dizin Git dışındadır. Uzun adresli çıktıda ekler ile iletişim başlığı arasındaki boşlukları azaltan ikinci kopya kullanılır. Gerekli şablon bulunmazsa üretim endpoint'i 503 döner. Swagger'da `POST /api/v1/dilekceler/8/olustur` ile sentetik veri gönderilebilir. Şablon hazırlama ve örnek istek [belge motoru dokümanında](docs/belge-motoru.md) açıklanır.
 
 `requirements.lock` çalışma, `requirements-dev.lock` geliştirme bağımlılıklarını ve geçişli paketleri sabitler. Yalnız çalıştırma için `requirements.lock` kurulur ve komutlar `backend` dizininden çalıştırılır; editable paket kurulumuna gerek yoktur. Geliştirme kilidinde derleme araçları da sabittir. Kilitler Python 3.12 üzerinde oluşturulmuştur. Güncelleme gerektiğinde bağımlılık uyumluluğu ve güvenlik denetimi yeniden yapılır; ardından temiz ortamdan `pip freeze --exclude-editable` çıktısı ilgili kilide aktarılır. Var olan Python 3.9 `.venv` dizini ayrı ve Git dışındadır.
@@ -36,7 +38,7 @@ cp .env.example .env
 npm run dev
 ```
 
-Başlangıç ekranı varsayılan olarak `http://127.0.0.1:5173` adresindedir. Frontend, `VITE_API_URL` ile belirtilen backend adresindeki sağlık endpoint'ine istek gönderir. İstek 10 saniyede zaman aşımına uğrar; süre ortam değişkeninden ayarlanabilir. Ağ, HTTP, zaman aşımı, JSON ve yanıt yapısı hataları güvenli Türkçe mesajlara çevrilir. Bileşen kaldırıldığında istek iptal edilir.
+Dilekçe seçim ekranı varsayılan olarak `http://127.0.0.1:5173` adresindedir. Frontend, `VITE_API_URL` ile belirtilen backend adresinden dilekçe listesini ve seçilen dilekçenin form şemasını alır. İstek 10 saniyede zaman aşımına uğrar; süre ortam değişkeninden ayarlanabilir. Ağ, HTTP, zaman aşımı, JSON ve yanıt yapısı hataları güvenli Türkçe mesajlara çevrilir. Bileşen kaldırıldığında istek iptal edilir. Kategori seçenekleri API listesinden türetilir. Form değerleri yalnız geçici React durumunda tutulur; doldurulmuş formdan geri dönüş ve sayfadan ayrılma öncesinde veri kaybı uyarısı gösterilir. Teknik doğrulama hataları ilgili alanın altında gösterilir; geçersiz form sunucuya gönderilmez. Başarılı DOCX yanıtında MIME, indirme başlığı ve ZIP imzası denetlenir; geçici Blob URL temizlenir.
 
 ## Ortam değişkenleri
 

@@ -49,3 +49,9 @@ Backend `backend/uygulama` altında ayarlar, yönlendirici, hata yönetimi ve sa
 ## Faz 3 pilot belge motoru
 
 Yalnız 8 numaralı İş Yeri Teslim dilekçesi desteklenir. API, Pydantic veri modelini doğrular; servis yalnız kayıtlı kimliği yerel şablon dosyasına eşler, şablon değişkenlerini denetler ve Docxtpl ile bellek içinde DOCX üretir. Gerçek şablon ve sentetik çıktı Git dışındadır. Yanıt indirme ve önbellek engelleme başlıkları taşır. Şablon hazırlama, kaynak özeti, alanlar ve sınırlamalar [belge motoru dokümanında](belge-motoru.md) açıklanır. Diğer 47 dilekçe, frontend formu ve kalıcı kayıt bu fazda yoktur.
+
+## Faz 4 dinamik form ve arayüz
+
+`GET /api/v1/dilekceler` ve `GET /api/v1/dilekceler/{id}` pilot katalog ve form şemasını sunar. Pydantic alanı, API doğrulaması ile form etiket/grup/sıra bilgisinin ortak kaynağıdır; yanıt modelleri ayrı katalog modülündedir. POST önce kimliği katalogda doğrular, ardından kayıtlı modelle gövdeyi ayrıştırır. Alan hata kodları seçilen modelin alanlarına göre üretilir. OpenAPI gövde modellerini katalogdan listeler; yol kimliği ile model eşleşmesini açıklamada belirtir. Docxtpl üretimi thread havuzunda kalır.
+
+Frontend tipli okuma işlevleri mevcut istemcinin zaman aşımı, iptal ve hata sözleşmesini paylaşır. Liste, arama, filtreleme, şema tabanlı form, teknik doğrulama ve güvenli DOCX indirme pilot 8 için çalışır. Değerler yalnız geçici React durumunda tutulur. Veritabanı ve diğer 47 dilekçenin entegrasyonu yapılmadı. Ayrıntılı sözleşme [dinamik form dokümanındadır](dinamik-form-sozlesmesi.md).

@@ -1,10 +1,10 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BaslangicEkrani } from './bilesenler/BaslangicEkrani'
+import { DilekceEkrani } from './bilesenler/DilekceEkrani'
 import './stil.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BaslangicEkrani />
+    <DilekceEkrani />
   </StrictMode>,
 )

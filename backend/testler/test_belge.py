@@ -103,26 +103,60 @@ def test_bilinmeyen_kimlik_reddedilir(sablon: Path, veri: dict[str, str], yol: s
 def test_eksik_ve_gecersiz_veri_reddedilir(sablon: Path, veri: dict[str, str]) -> None:
     istemci = TestClient(uygulamayi_olustur(Ayarlar(ortam="test")))
     veri.pop("ada")
-    assert istemci.post("/api/v1/dilekceler/8/olustur", json=veri).status_code == 422
+    yanit = istemci.post("/api/v1/dilekceler/8/olustur", json=veri)
+    assert yanit.status_code == 422
+    assert yanit.json()["alanlar"] == [{"anahtar": "ada", "kod": "gerekli"}]
     veri["ada"] = 123
     yanit = istemci.post("/api/v1/dilekceler/8/olustur", json=veri)
     assert yanit.status_code == 422
     assert "123" not in yanit.text
     veri["ada"] = "örnek"
     veri["bilinmeyen"] = "örnek"
-    assert istemci.post("/api/v1/dilekceler/8/olustur", json=veri).status_code == 422
+    yanit = istemci.post("/api/v1/dilekceler/8/olustur", json=veri)
+    assert yanit.status_code == 422
+    assert "alanlar" not in yanit.json()
 
 
-@pytest.mark.parametrize("deger", ["", "   ", None, 123, "a" * 501, "satir\nsonu"])
+def test_cors_yalniz_izinli_kokene_indirme_basligini_acar(
+    sablon: Path, veri: dict[str, str]
+) -> None:
+    istemci = TestClient(
+        uygulamayi_olustur(Ayarlar(ortam="test", cors_kokenleri=["http://127.0.0.1:5173"]))
+    )
+    yanit = istemci.post(
+        "/api/v1/dilekceler/8/olustur",
+        json=veri,
+        headers={"Origin": "http://127.0.0.1:5173"},
+    )
+    assert yanit.status_code == 200
+    assert yanit.headers["access-control-expose-headers"] == "Content-Disposition"
+    assert yanit.headers["access-control-allow-origin"] == "http://127.0.0.1:5173"
+
+
+@pytest.mark.parametrize(
+    ("deger", "kod"),
+    [
+        ("", "gerekli"),
+        ("   ", "bos"),
+        (None, "gecersiz"),
+        (123, "gecersiz"),
+        ("a" * 501, "uzun"),
+        ("satir\nsonu", "kontrol_karakteri"),
+    ],
+)
 def test_bos_ve_gecersiz_alan_guvenle_reddedilir(
-    sablon: Path, veri: dict[str, str], deger: object
+    sablon: Path, veri: dict[str, str], deger: object, kod: str
 ) -> None:
     veri["mahalle"] = deger  # type: ignore[assignment]
     yanit = TestClient(uygulamayi_olustur(Ayarlar(ortam="test"))).post(
         "/api/v1/dilekceler/8/olustur", json=veri
     )
     assert yanit.status_code == 422
-    assert yanit.json() == {"kod": "dogrulama_hatasi", "mesaj": "İstek verileri geçersiz."}
+    assert yanit.json() == {
+        "kod": "dogrulama_hatasi",
+        "mesaj": "İstek verileri geçersiz.",
+        "alanlar": [{"anahtar": "mahalle", "kod": kod}],
+    }
 
 
 def test_openapi_tam_veri_ister() -> None:
