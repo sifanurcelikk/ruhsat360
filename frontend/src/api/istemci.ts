@@ -7,6 +7,8 @@ type HataKodu =
   | 'http_401'
   | 'http_403'
   | 'http_404'
+  | 'http_413'
+  | 'http_422'
   | 'http_429'
   | 'http_500'
   | 'http_503'
@@ -21,6 +23,8 @@ const hataMesajlari: Record<HataKodu, string> = {
   http_401: 'İstek için kimlik doğrulaması gerekiyor.',
   http_403: 'Bu isteğe erişim izni verilmedi.',
   http_404: 'İstenen API adresi bulunamadı.',
+  http_413: 'Gönderilen veri izin verilen boyutu aşıyor.',
+  http_422: 'Form verileri sunucu tarafından kabul edilmedi.',
   http_429: 'Çok fazla istek gönderildi. Lütfen daha sonra deneyin.',
   http_500: 'Sunucuda bir hata oluştu. Lütfen daha sonra deneyin.',
   http_503: 'Sunucu şu anda kullanılamıyor. Lütfen daha sonra deneyin.',
@@ -30,7 +34,10 @@ const hataMesajlari: Record<HataKodu, string> = {
 }
 
 export class IstemciHatasi extends Error {
-  constructor(readonly kod: HataKodu) {
+  constructor(
+    readonly kod: HataKodu,
+    readonly alanlar: Array<{ anahtar: string; kod: string }> = [],
+  ) {
     super(hataMesajlari[kod])
     this.name = 'IstemciHatasi'
   }
@@ -56,6 +63,8 @@ function httpHatasiniGetir(durum: number): IstemciHatasi {
     401: 'http_401',
     403: 'http_403',
     404: 'http_404',
+    413: 'http_413',
+    422: 'http_422',
     429: 'http_429',
     500: 'http_500',
     503: 'http_503',
@@ -63,9 +72,12 @@ function httpHatasiniGetir(durum: number): IstemciHatasi {
   return new IstemciHatasi(kodlar[durum] ?? 'http_diger')
 }
 
-export async function saglikDurumunuGetir(
+async function istekYap<T>(
+  yol: string,
+  secenekler: RequestInit,
+  yanitiIsle: (yanit: Response) => Promise<T>,
   sinyal?: AbortSignal,
-): Promise<SaglikYaniti> {
+): Promise<T> {
   if (sinyal?.aborted)
     throw new DOMException('İstek iptal edildi.', 'AbortError')
   const adres = apiAdresiniGetir()
@@ -90,10 +102,11 @@ export async function saglikDurumunuGetir(
     }, sure)
   })
 
-  const islem = async (): Promise<SaglikYaniti> => {
+  const islem = async (): Promise<T> => {
     let yanit: Response
     try {
-      yanit = await fetch(`${adres}/api/v1/saglik`, {
+      yanit = await fetch(`${adres}${yol}`, {
+        ...secenekler,
         signal: denetleyici.signal,
       })
     } catch {
@@ -102,26 +115,40 @@ export async function saglikDurumunuGetir(
         throw new DOMException('İstek iptal edildi.', 'AbortError')
       throw new IstemciHatasi('ag')
     }
-    if (!yanit.ok) throw httpHatasiniGetir(yanit.status)
-    let veri: unknown
-    try {
-      veri = await yanit.json()
-    } catch {
-      if (zamanAsiminaUgradi) throw new IstemciHatasi('zaman_asimi')
-      if (sinyal?.aborted)
-        throw new DOMException('İstek iptal edildi.', 'AbortError')
-      throw new IstemciHatasi('gecersiz_json')
+    if (!yanit.ok) {
+      if (yanit.status === 422) {
+        let veri: unknown
+        try {
+          veri = await yanit.json()
+        } catch {
+          throw httpHatasiniGetir(422)
+        }
+        const alanlar: Array<{ anahtar: string; kod: string }> = []
+        if (
+          typeof veri === 'object' &&
+          veri !== null &&
+          'kod' in veri &&
+          veri.kod === 'dogrulama_hatasi' &&
+          'alanlar' in veri &&
+          Array.isArray(veri.alanlar)
+        ) {
+          for (const kayit of veri.alanlar.slice(0, 100)) {
+            if (
+              typeof kayit === 'object' &&
+              kayit !== null &&
+              'anahtar' in kayit &&
+              'kod' in kayit &&
+              typeof kayit.anahtar === 'string' &&
+              typeof kayit.kod === 'string'
+            )
+              alanlar.push({ anahtar: kayit.anahtar, kod: kayit.kod })
+          }
+        }
+        throw new IstemciHatasi('http_422', alanlar)
+      }
+      throw httpHatasiniGetir(yanit.status)
     }
-    if (
-      typeof veri !== 'object' ||
-      veri === null ||
-      Array.isArray(veri) ||
-      !('durum' in veri) ||
-      veri.durum !== 'calisiyor'
-    ) {
-      throw new IstemciHatasi('beklenmeyen_yanit')
-    }
-    return { durum: 'calisiyor' }
+    return yanitiIsle(yanit)
   }
 
   try {
@@ -130,4 +157,61 @@ export async function saglikDurumunuGetir(
     if (zamanlayici) clearTimeout(zamanlayici)
     if (iptaliBildir) sinyal?.removeEventListener('abort', iptaliBildir)
   }
+}
+
+export async function jsonVerisiniGetir(
+  yol: string,
+  sinyal?: AbortSignal,
+): Promise<unknown> {
+  return istekYap(
+    yol,
+    {},
+    async (yanit) => {
+      try {
+        return (await yanit.json()) as unknown
+      } catch {
+        throw new IstemciHatasi('gecersiz_json')
+      }
+    },
+    sinyal,
+  )
+}
+
+export async function belgeYanitiGetir(
+  yol: string,
+  degerler: Record<string, string>,
+  sinyal?: AbortSignal,
+): Promise<{ basliklar: Headers; icerik: Blob }> {
+  return istekYap(
+    yol,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(degerler),
+    },
+    async (yanit) => {
+      try {
+        return { basliklar: yanit.headers, icerik: await yanit.blob() }
+      } catch {
+        throw new IstemciHatasi('beklenmeyen_yanit')
+      }
+    },
+    sinyal,
+  )
+}
+
+export async function saglikDurumunuGetir(
+  sinyal?: AbortSignal,
+): Promise<SaglikYaniti> {
+  const veri = await jsonVerisiniGetir('/api/v1/saglik', sinyal)
+  if (
+    typeof veri !== 'object' ||
+    veri === null ||
+    Array.isArray(veri) ||
+    !('durum' in veri) ||
+    veri.durum !== 'calisiyor'
+  ) {
+    throw new IstemciHatasi('beklenmeyen_yanit')
+  }
+  return { durum: 'calisiyor' }
 }
